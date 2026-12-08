@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8">
-<meta name="robots" content="noindex,nofollow">
+<html lang="zh-Hant"><head>
+<meta name="robots" content="noindex,nofollow"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TE 路徑演練</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -425,7 +425,7 @@ function snap(){if(state==='huddle'||state==='walk')return;if(state!=='pre'){if(
  {if(!run)newRun();run.play=String(play.name||'');run.scheme=SCHEMES[scheme].name;logEv(`開球：${driveText()}，防守是「${SCHEMES[scheme].name}」`);
   const mv=players.filter(p=>p.mot);if(mv.length){state='motion';mT=0;for(const p of mv){p.motX=clamp(p.pos.x+p.mot,-SIDE+2,SIDE-2);logEv(p.posName+' 開球前 motion 橫移');}}else doSnap();}}
 const act=()=>['motion','live','air','run'].includes(state);
-let mT=0,deadT=0,wT=0,runT=0;const SIMB={v:2.5,a:3,p:1.1,rv:1.5,rp:1.15}; // 純模擬時防守加成：極速、加速度、推擠力（衝 QB 的人另算）。120 球模擬：首攻或達陣 27% → 16%
+let mT=0,deadT=0,wT=0,runT=0;const SIMB={v:1,a:1,p:1.05,rv:0,rp:1},MANLEAD=0.36; // 純模擬時防守加成：極速、加速度、推擠力（衝 QB 的人另算）。搭配防守 AI 修正後，純模擬首攻或達陣約 9%
 function doSnap(){qbLA=0;qbDir=1;qbFocus=null;
  for(const p of players){p.plays=(p.plays||0)+1;p.cap=Math.max(50,100-0.8*p.plays*(1.55-0.11*p.end));} // 打越多球，體力上限越低（耐力差的降得快，最低 50）
  if(!ctl)for(const p of players)if(p.team==='D'){const ru=SCHEMES[scheme].rush.includes(p.posName);p.maxV+=ru?SIMB.rv:SIMB.v;p.acc+=ru?0:SIMB.a;p.power*=ru?SIMB.rp:SIMB.p;} // 沒人操控（純模擬）：防守加強（守傳球的人更快，衝 QB 的不加）
@@ -525,7 +525,9 @@ function zoneTarget(p,z){
   const inz=z.deep?(dx<z.w+1.5&&o.pos.y<LOS-6):(dx<z.w+1.5&&dz<z.d+2);
   if(inz&&dx+dz<bd){bd=dx+dz;best=o;}}
  let tx=cx,tz=cz;
- if(best){tx=clamp(best.pos.x,cx-z.w,cx+z.w);tz=clamp(best.pos.y,cz-z.d,cz+z.d);if(z.deep)tz=Math.min(tz,best.pos.y-2);}
+ if(best){const bx=best.pos.x+best.vel.x*0.3,bz=best.pos.y+best.vel.y*0.3;tx=clamp(bx,cx-z.w,cx+z.w);tz=clamp(bz,cz-z.d,cz+z.d);if(z.deep)tz=Math.min(tz,bz-2);}
+ else{let nr=null,nd=1e9;for(const n of ELIG){const o=byName[n];if(o.down||o.blkT)continue;const dd=Math.abs(o.pos.x-cx)+Math.abs(o.pos.y-cz);if(dd<nd){nd=dd;nr=o;}}
+  if(nr){tx=clamp(nr.pos.x,cx-z.w*0.6,cx+z.w*0.6);if(!z.deep)tz=clamp(nr.pos.y,cz-z.d*0.6,cz+z.d*0.6);}} // 區內沒人：不呆站，往最近的接球員那一側靠
  return [tx,tz,1];
 }
 // 沒被擋住、正衝向 QB 的防守球員（最近的一個）
@@ -544,7 +546,7 @@ function think(p){
  if(state==='run'){
   if(p===carrier){let side=0,nd=7;for(const d of players){if(d.team===p.team||d.down)continue;const dz=p.pos.y-d.pos.y,dd=p.pos.distanceTo(d.pos);if(dz>-1&&dd<nd){nd=dd;side=p.pos.x>=d.pos.x?3:-3;}}
    const dir=p.team==='O'?-1:1;return [clamp(p.pos.x+side,-SIDE+1,SIDE-1),p.pos.y+dir*6,1];}
-  if(p.team!==carrier.team){if(!p.pur)return [p.pos.x,p.pos.y,0];const c=carrier;return [c.pos.x+c.vel.x*0.35,c.pos.y+c.vel.y*0.35,1];}
+  if(p.team!==carrier.team){const c=carrier;if(!p.pur)return [c.pos.x,c.pos.y,1];const lt=Math.min(1,p.pos.distanceTo(c.pos)/(p.maxV+3));return [clamp(c.pos.x+c.vel.x*lt,-SIDE,SIDE),c.pos.y+c.vel.y*lt,1,true];} // 追持球者：離得越遠、抓越前面的攔截點，全速衝不減速
   return [p.pos.x,p.pos.y,0];
  }
  if(p.team==='O'){
@@ -568,7 +570,7 @@ function think(p){
   return [p.pos.x,p.pos.y,0];
  }
  // 防守
- if(state==='air'&&p.pos.distanceTo(ball.land)<8)return [ball.land.x,ball.land.y,1]; // 球在空中：只有離落點 8 碼內的人會去搶球
+ if(state==='air'&&Math.abs(ball.land.x)<SIDE+1&&ball.land.y>-11){const hc=p.hy+0.5,vy=ball.vel.y,ds=vy*vy+2*G*(ball.pos.y-hc),tL=Math.hypot(ball.land.x-ball.pos.x,ball.land.y-ball.pos.z)/(Math.hypot(ball.vel.x,ball.vel.z)||1),tr=ds>0?Math.min(tL,Math.max(0,(vy+Math.sqrt(ds))/G)):tL,gx=ball.pos.x+ball.vel.x*tr,gz=ball.pos.z+ball.vel.z*tr;const dg=Math.hypot(gx-p.pos.x,gz-p.pos.y);if(dg>p.maxV*tr+1.5)return [ball.land.x,ball.land.y-1.5,1,p.pos.distanceTo(ball.land)>3];return [gx,gz,1,dg>p.maxV*tr*0.8+1];} // 球在空中：全部防守員去搶「球降到手搆得到的那一點」（在落點前 1～2 碼，接球員也是在那裡接到）；趕不上的改去落點後方 1.5 碼卡位、準備抱摔，趕得上的到點前收速、不會衝過頭（丟出界的球不追，免得擠到場邊角落）
  // 被擋住時：每一刻依「有效推擠力」比累積甩開值，累積到 3 就甩開 1 秒（力量大、體力多的比較快甩開）
  let ol=null;for(const o of players)if(o.team==='O'&&(BLOCK[o.posName]||o.blkT)&&!o.down&&o.pos.distanceTo(p.pos)<o.rad+p.rad+0.2){ol=o;break;}
  p.free-=H;const held=!!ol&&p.free<=0;if(held){p.shed+=H*(pw(p)/pw(ol))*rnd(0.3,1.7);if(p.shed>3){p.shed=0;p.free=1;}}
@@ -576,8 +578,9 @@ function think(p){
   // 被擋住時：每一刻依推擠力比累積「甩開值」，累積夠了就甩開擋人者 1 秒
   return [qb.pos.x+lane,qb.pos.y,held?0.3:1];}
  if(T<0.25)return [p.pos.x,p.pos.y,0];
- if(S.man[p.posName]){const o=byName[S.man[p.posName]],h=o.hist.length?o.hist[0]:o.pos;return [h.x+(h.x>0?-0.6:0.6),h.y-0.9,held?0.3:1];}
+ if(S.man[p.posName]){const o=byName[S.man[p.posName]],lx=o.pos.x+o.vel.x*MANLEAD,lz=o.pos.y+o.vel.y*MANLEAD;return [clamp(lx+(lx>0?-0.6:0.6),-SIDE+1,SIDE-1),Math.max(-9.5,lz-0.8),held?0.3:1];} // 盯人：看接球員現在的位置和速度預判，不再跟著 0.25 秒前的舊位置跑
  if(S.zone[p.posName]){const z=zoneTarget(p,S.zone[p.posName]);if(held)z[2]=Math.min(z[2],0.3);return z;}
+ if(p.home){const z=zoneTarget(p,{x:p.home.x,dep:Math.max(4,LOS-p.home.y),w:6,d:4});if(held)z[2]=Math.min(z[2],0.3);return z;} // 沒被指派任務：守自己站位附近
  return [p.pos.x,p.pos.y,0];
 }
 
@@ -657,7 +660,7 @@ function step(dt){
    if(p===ctl&&ELIG.includes(p.posName)&&!pressed)logEv(`${p.posName} 沒有及時按接球，球掉了`);
    if(p.team==='O'&&ELIG.includes(p.posName)&&pressed){if(Math.random()<(near?0.25:0.62)+0.035*p.hnd){ball.st='held';ball.holder=p;carrier=p;p.catchT=0.4;logEv(`${p.posName} 在 ${Math.round(p.pos.y)} 碼線接到球`);
      if(Math.abs(p.pos.x)>SIDE||p.pos.y<-10){endPlay('oobc');}else state='run';break;}}
-   else if(p.team==='D'&&Math.random()<(SCHEMES[scheme].rush.includes(p.posName)?0.1:0.25)+0.04*p.hnd){ball.st='held';ball.holder=p;carrier=p;logEv(`${p.posName} 攔截`);endPlay('int');break;}
+   else if(p.team==='D'&&Math.random()<(SCHEMES[scheme].rush.includes(p.posName)?0.02:0.03)+0.01*p.hnd){ball.st='held';ball.holder=p;carrier=p;logEv(`${p.posName} 攔截`);endPlay('int');break;}
    // 打到身體或手：球彈開（最多彈 3 次，之後自然落地）
    ball.defl++;logEv(`球碰到 ${p.posName} 彈開`);
    ball.vel.set(-ball.vel.x*rnd(0.1,0.4)+rnd(-2,2),Math.abs(ball.vel.y)*0.3+rnd(1,3),-ball.vel.z*rnd(0.1,0.4)+rnd(-2,2));
