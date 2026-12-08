@@ -84,7 +84,7 @@ textarea{width:100%;height:240px;font:12px/1.4 ui-monospace,Consolas,monospace;b
 .row{display:flex;flex-wrap:wrap;gap:6px}
 @media(max-width:900px){body{overflow:auto}#app{grid-template-columns:1fr;grid-template-rows:75vh auto;height:auto}aside{border-left:0}#hud{top:auto;bottom:86px;right:12px;left:auto;min-width:0;font-size:12px}#tip{display:none}
 #topbar{flex-wrap:wrap;max-height:calc(100% - 70px);overflow-y:auto;justify-content:flex-start;left:6px;right:6px;top:6px;padding:6px}#topbar .grp{flex-wrap:wrap;flex:none}.lab{white-space:nowrap}#topbar button{min-height:36px;padding:0 9px}
-#throwbar{bottom:8px;padding:6px;gap:4px;flex-wrap:wrap;justify-content:center;overflow:visible}#tgts{flex-wrap:nowrap}.tg{min-width:44px;min-height:44px;padding:2px 6px}.tg small{display:none}#bThrow{min-height:44px;padding:0 12px}
+#throwbar{bottom:8px;padding:6px;gap:4px;flex-wrap:wrap;justify-content:center;overflow:visible}#tgts{flex-wrap:nowrap}.tg{min-width:44px;min-height:44px;padding:2px 6px}.tg small{display:block;font-size:10px;max-width:88px;white-space:normal;line-height:1.15}#bThrow{min-height:44px;padding:0 12px}
 #hudB{right:6px;bottom:8px}#hud{right:6px;bottom:44px;padding:4px 8px}
 #huddle{bottom:auto;top:60px}#tip.show{display:block;white-space:normal;text-align:center;width:90%;bottom:auto;top:58px}#bStart2{display:inline-flex!important;align-items:center;min-height:44px}#joy{bottom:130px;width:110px;height:110px}#bSprint{bottom:150px;width:68px;height:68px}}
 /* 手機橫拿：球場佔滿整個螢幕，側欄改成浮在右邊，搖桿在左下、衝刺在右下 */
@@ -312,27 +312,28 @@ const mat=(k,mk)=>MC[k]||(MC[k]=mk());
 const geo=(k,mk)=>GC[k]||(GC[k]=mk());
 function buildModel(p){
  const O=p.team==='O',L=c=>new THREE.MeshLambertMaterial({color:c}),T=O?'O':'D';
+ const big=['LT','LG','C','RG','RT','DE_L','DT1','DT2','DE_R'].includes(p.posName)?1.3:1; // 攻防線比較壯：手臂、大腿、上身、護肩加粗
  const jer=mat('j'+T,()=>L(O?0xf2c40f:0xc0392b)),hel=mat('h'+T,()=>new THREE.MeshPhongMaterial({color:O?0xd9a800:0x9e1f16,shininess:90,specular:0x666666})),
   pant=mat('p'+T,()=>L(O?0xf4f4f4:0xe8e8e8)),sock=mat('s'+T,()=>L(O?0xf2c40f:0xc0392b)),skin=mat('k'+p.num%4,()=>L(SKIN[p.num%4])),blk=mat('b',()=>L(0x151515)),
-  gry=mat('g',()=>new THREE.MeshPhongMaterial({color:0x9a9a9a,shininess:60})),wht=mat('w',()=>L(0xffffff));
+  gry=mat('g',()=>new THREE.MeshPhongMaterial({color:0x9a9a9a,shininess:60}));
  const mesh=(gk,mk,m)=>{const x=new THREE.Mesh(geo(gk,mk),m);x.castShadow=true;return x;};
  const cyl=(rt,rb,h,n=10)=>()=>new THREE.CylinderGeometry(rt,rb,h,n);
  const g=new THREE.Group(),root=new THREE.Group(),body=new THREE.Group();g.add(root);root.add(body);
  const legs=[],arms=[],feet=[],hands=[];
  for(const s of [-1,1]){
   const hip=new THREE.Group();hip.position.set(s*0.13,0.98,0);
-  const th=mesh('th',cyl(0.125,0.095,0.5),pant);th.position.y=-0.25;
+  const th=mesh('th',cyl(0.125,0.095,0.5),pant);th.position.y=-0.25;th.scale.set(big,1,big);
   const knee=new THREE.Group();knee.position.y=-0.5;
   const kp=mesh('kp',()=>new THREE.SphereGeometry(0.085,8,6),pant);kp.position.set(0,0,-0.05);
   const sh=mesh('sh',cyl(0.08,0.06,0.42),sock);sh.position.y=-0.21;
   const shoe=mesh('shoe',()=>new THREE.BoxGeometry(0.15,0.09,0.3),blk);shoe.position.set(0,-0.44,-0.05);
   const foot=new THREE.Object3D();foot.position.set(0,-0.22,0);
   knee.add(kp,sh,shoe,foot);hip.add(th,knee);root.add(hip);legs.push({hip,knee});feet.push(foot);
-  const sho=new THREE.Group();sho.position.set(s*0.36,1.58,0);
-  const slv=mesh('slv',cyl(0.1,0.09,0.17),jer);slv.position.y=-0.07;
-  const up=mesh('up',cyl(0.07,0.062,0.36),skin);up.position.y=-0.2;
+  const sho=new THREE.Group();sho.position.set(s*0.36*(1+(big-1)*0.4),1.58,0);
+  const slv=mesh('slv',cyl(0.1,0.09,0.17),jer);slv.position.y=-0.07;slv.scale.set(big,1,big);
+  const up=mesh('up',cyl(0.07,0.062,0.36),skin);up.position.y=-0.2;up.scale.set(big,1,big);
   const el=new THREE.Group();el.position.y=-0.38;
-  const fo=mesh('fo',cyl(0.06,0.048,0.33),skin);fo.position.y=-0.17;
+  const fo=mesh('fo',cyl(0.06,0.048,0.33),skin);fo.position.y=-0.17;fo.scale.set(big,1,big);
   const gl=mesh('gl',()=>new THREE.SphereGeometry(0.065,8,6),blk);gl.scale.set(1,1.3,0.8);gl.position.y=-0.37;
   const hand=new THREE.Object3D();hand.position.y=-0.4;
   el.add(fo,gl,hand);sho.add(slv,up,el);body.add(sho);arms.push({sho,el,s});hands.push(hand);
@@ -340,18 +341,17 @@ function buildModel(p){
  // 腰（褲頭＋黑腰帶）、上身（前後扁的圓柱）、護肩（半球壓扁）
  const waist=mesh('waist',cyl(0.235,0.235,0.18,14),pant);waist.scale.z=0.72;waist.position.y=1.02;
  const belt=mesh('belt',cyl(0.24,0.24,0.04,14),blk);belt.scale.z=0.72;belt.position.y=1.11;
- const torso=mesh('torso',cyl(0.27,0.23,0.5,14),jer);torso.scale.z=0.66;torso.position.y=1.36;
- const pads=mesh('pads',()=>new THREE.SphereGeometry(0.44,18,10,0,Math.PI*2,0,Math.PI/2),jer);pads.scale.set(1,0.42,0.66);pads.position.y=1.55;
+ const torso=mesh('torso',cyl(0.27,0.23,0.5,14),jer);torso.scale.set(1+(big-1)*0.7,1,0.66*big);torso.position.y=1.36;
+ const pads=mesh('pads',()=>new THREE.SphereGeometry(0.44,18,10,0,Math.PI*2,0,Math.PI/2),jer);pads.scale.set(1+(big-1)*0.5,0.42*big,0.66*big);pads.position.y=1.55;
  const neck=mesh('neck',cyl(0.075,0.085,0.14,8),skin);neck.position.y=1.72;
  // 頭盔：圓殼＋中線條＋面罩（兩條橫桿、一條直桿）
  const hm=mesh('hm',()=>new THREE.SphereGeometry(0.175,18,14),hel);hm.scale.set(0.95,1,1.1);hm.position.y=1.9;
- const strip=mesh('strip',()=>new THREE.BoxGeometry(0.035,0.02,0.34),wht);strip.position.set(0,2.07,0.01);strip.rotation.x=0;
  const bar=(k,y,r)=>{const b=mesh(k,()=>new THREE.TorusGeometry(r,0.012,5,12,Math.PI*0.8),gry);b.rotation.set(-Math.PI/2,0,Math.PI*0.1);b.position.set(0,y,-0.02);return b;};
  const m1=bar('fm1',1.87,0.19),m2=bar('fm2',1.8,0.17);
  const vb=mesh('fmv',()=>new THREE.BoxGeometry(0.02,0.13,0.02),gry);vb.position.set(0,1.83,-0.205);
  const nb=new THREE.Mesh(new THREE.PlaneGeometry(0.3,0.3),numMat(p.num,O));nb.position.set(0,1.33,0.162);
  const nf=nb.clone();nf.position.z=-0.162;nf.rotation.y=Math.PI;
- body.add(waist,belt,torso,pads,neck,hm,strip,m1,m2,vb,nb,nf);
+ body.add(waist,belt,torso,pads,neck,hm,m1,m2,vb,nb,nf);
  // 下半身留在 root，上半身可前傾
  for(const c of body.children)c.position.y-=0.98;body.position.y=0.98;
  scene.add(g);
@@ -409,7 +409,7 @@ function reset(tp=true){const keep=tp?null:players.map(p=>p.pos.clone());
  syncTgt();
 }
 function driveText(){return `第 ${downN} 檔，${toGo>=LOS-0.05?'目標達陣':'還差 '+Math.round(toGo)+' 碼'}（球在${LOS>50.5?'己方 '+Math.round(100-LOS):' '+Math.round(LOS)} 碼線）`;}
-function newDrive(){LOS=50;downN=1;toGo=10;clk25=true;}
+function newDrive(){LOS=50;downN=1;toGo=10;}
 // 一球結束後算檔數：推進超過要的碼數就重新第一檔，四檔沒推進就攻守交換
 function advance(spot,kind){
  if(kind==='td'){newDrive();return '｜達陣！下一輪從 50 碼線重新開始';}
@@ -495,7 +495,7 @@ function qbAI(qb){
   if(open){state='run';carrier=qb;logEv('電腦 QB 看到前面有空檔，自己往前衝');return;}}
  if(!r&&(T>5.5||(T>2.2&&pr<2.2)))throwAway(qb); // 被逼到 2.2 碼內又沒人可傳：丟出界，不硬吃擒殺
 }
-function syncTgt(){document.querySelectorAll('#tgts button').forEach(b=>b.classList.toggle('on',byName[b.dataset.t]===target));}
+function syncTgt(){document.querySelectorAll('#tgts button').forEach(b=>{b.classList.toggle('on',byName[b.dataset.t]===target);b.querySelector('small').textContent=(play.card&&play.card[b.dataset.t])||(b.dataset.t==='RB'?'出側邊':'');});} // 目標鈕下面寫這招他實際跑的路線（照戰術卡原文）
 function pickTarget(n){if(ball.st==='air'||!byName[n]||target===byName[n])return;target=byName[n];syncTgt();logEv('選傳球目標：'+n);}
 
 // ---------- AI ----------
@@ -743,7 +743,7 @@ let last=performance.now(),acc=0;
 function frame(t){
  const real=Math.min(0.05,(t-last)/1000);last=t;const dt=paused?0:real*speed;
  if(!paused){acc+=dt;while(acc>=H){step(H);acc-=H;}}
- if(!paused&&['huddle','walk','pre'].includes(state)&&!$('login')){pclk-=real;if(pclk<=0)delayGame();}
+ if(!paused&&['huddle','pre'].includes(state)&&!$('login')){pclk-=real;if(pclk<=0)delayGame();}
  for(const p of players)pose(p,dt);
  if(ball.st==='held'&&ball.holder){const h=ball.holder;ballMesh.position.copy(holdPos(h));ballMesh.rotation.set(0,h.yaw,0);}
  else{ballMesh.position.copy(ball.pos);if(ball.st==='air'||ball.st==='snap'){const n=ball.pos.clone().add(ball.vel);ballMesh.lookAt(n);}else if(ball.st==='set')ballMesh.rotation.set(0,0,0);}
@@ -795,7 +795,7 @@ $('cams').addEventListener('click',e=>{const c=e.target.closest('button')?.datas
  setOn('#cams','c',c);logEv('切換鏡頭：'+(c==='orbit'?'全景':c==='top'?'俯視':c+(fMode==='fpv'?' 第一人稱':' 跟拍')));});
 $('fmode').addEventListener('click',e=>{const f=e.target.closest('button')?.dataset.f;if(!f)return;fMode=f;setOn('#fmode','f',f);});
 $('speeds').addEventListener('click',e=>{const s=e.target.closest('button')?.dataset.s;if(!s)return;speed=+s;setOn('#speeds','s',s);});
-$('tgts').innerHTML=ELIG.map((n,i)=>`<button class="tg" data-t="${n}">${i+1}　${n}<small>#${byName[n].num} ${{X:'外接手',W:'外接手',Y:'TE 近端鋒',Z:'外接手',RB:'跑衛'}[n]}</small></button>`).join('');
+$('tgts').innerHTML=ELIG.map(n=>`<button class="tg" data-t="${n}">${n}<small></small></button>`).join('');
 $('tgts').addEventListener('click',e=>{const t=e.target.closest('button')?.dataset.t;if(t)pickTarget(t);});
 $('tabs').addEventListener('click',e=>{const p=e.target.closest('button')?.dataset.p;if(!p)return;setOn('#tabs','p',p);document.querySelectorAll('.pane').forEach(x=>x.classList.toggle('on',x.id===p));});
 $('tBar').onclick=()=>{const m=$('topbar').classList.toggle('mini');$('tBar').textContent=m?'☰ 選單':'▲ 收起';};
@@ -838,12 +838,12 @@ function blockPress(){if(!ctl||ctl===byName.QB||ctl.team!=='O'||!act()||ctl.down
  if(!b){logEv(ctl.posName+' 按擋人，但 3.5 碼內沒有防守員');return;}ctl.blkT=b;ctl.uBlk=true;ctl.chip=0;ctl.manual=false;logEv(`${ctl.posName} 擋人：擋住 ${b.posName}`);}
 $('bCatch').addEventListener('pointerdown',e=>{e.preventDefault();catchPress();});
 $('hudB').onclick=()=>{$('hud').hidden=!$('hud').hidden;};
-// ---------- Huddle：照 NFL 讀秒（上一球結束後 40 秒；新的一輪或罰則後 25 秒），到 0 還沒開球就延遲開球退 5 碼 ----------
-let longGain=false,pclk=25,clk25=true,autoCall=false,selB='w',selF='BLUE',selN=null,selO={};
+// ---------- Huddle：每球讀秒 21 秒（Rhys 12/08 指定），到 0 還沒開球就延遲開球退 5 碼 ----------
+let longGain=false,pclk=21,autoCall=false,selB='w',selF='BLUE',selN=null,selO={};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 // 打完球：持球的人在原地等，其他進攻球員走到爭球線後 8 碼圍成一圈；防守走回站位
 function beginHuddle(tp){
- const car=carrier&&carrier.team==='O'&&!tp?carrier:null;reset(tp);state='huddle';pclk=clk25?25:40-Math.min(deadT,2.5);clk25=false; // 40 秒從上一球結束就開始算selN=null;selO={};
+ const car=carrier&&carrier.team==='O'&&!tp?carrier:null;reset(tp);state='huddle';pclk=21; // 每一球讀秒 21 秒（huddle 到開球共用，走去列陣的時間不算）
  const cz=Math.min(LOS+8,97),ring=players.filter(p=>p.team==='O'&&p!==car);
  const q=ring.indexOf(byName.QB);ring.forEach((p,k)=>{const a=q<0?k/ring.length*Math.PI*2:Math.PI+(k-q)/ring.length*Math.PI*2; // QB 站在圈的後側，面向前方，越過隊友看防守
  p.hud=new V2(Math.sin(a)*2.3,cz-Math.cos(a)*2.3);if(tp){p.pos.copy(p.hud);p.prev.copy(p.hud);}});
@@ -856,7 +856,7 @@ function aiCall(){const bk=pick(Object.keys(BOOKS)),nm=pick(Object.keys(BOOKS[bk
 function delayGame(){let t='延遲開球！退 5 碼';
  if(LOS+5>89){newDrive();t='延遲開球退到自己 10 碼線後，重新開始四檔';}else{LOS+=5;toGo+=5;}
  logEv('讀秒到 0 還沒開球：'+t);
- if(state==='huddle')beginHuddle(false);else{reset(false);state='walk';wT=0;}pclk=25;clk25=false;
+ if(state==='huddle')beginHuddle(false);else{reset(false);state='walk';wT=0;}pclk=21;
  $('msg').textContent=t;setTimeout(()=>{if($('msg').textContent===t)$('msg').textContent='';},1800);}
 function renderHuddle(){
  $('hBook').innerHTML=Object.entries(BOOKS).map(([k,b])=>`<button data-b="${k}"${k===selB?' class="on"':''}>${b.name}</button>`).join('');
