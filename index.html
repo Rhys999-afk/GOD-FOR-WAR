@@ -37,6 +37,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans TC"
 #bThrow{min-height:52px;font-size:16px;font-weight:900;background:var(--cy);color:#061318;border-color:var(--cy);padding:0 18px}
 #tip:empty{display:none}
 #login{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:9}
+#fsTip{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:9}#fsTip .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;width:min(380px,92vw)}#fsTip button{min-height:44px}
 #login .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;width:min(360px,92vw)}
 #login input,.fl input,select{font:inherit;font-size:16px;width:100%;min-height:44px;background:#111;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:0 10px}
 select{width:auto;flex:1}.fl{display:block;font-size:13px;color:var(--mute);margin:8px 0}
@@ -92,11 +93,11 @@ textarea{width:100%;height:240px;font:12px/1.4 ui-monospace,Consolas,monospace;b
 #tFull{display:none}body.touch #tFull{display:inline-block}#topbar.mini>#tFull{display:inline-block}
 @media(orientation:landscape) and (max-height:520px){body{overflow:hidden}#app{grid-template-columns:1fr;grid-template-rows:100vh;grid-template-rows:100dvh;height:100vh;height:100dvh}aside{position:fixed;right:0;top:0;bottom:0;width:min(320px,45vw);z-index:6;border-left:1px solid var(--line)}
 #topbar{top:4px;left:4px;right:4px;padding:4px;gap:4px}#topbar button{min-height:34px}#huddle{top:48px;bottom:auto;left:6px}
-#joy{left:14px;bottom:14px;width:104px;height:104px}#bSprint{right:14px;bottom:14px;width:64px;height:64px}#throwbar{left:auto;right:88px;bottom:6px;transform:none;max-width:calc(100% - 220px);justify-content:flex-end}.tg{min-width:46px}#huddle{width:min(640px,calc(100% - 12px));max-height:calc(100% - 52px)}#huddle button{min-height:36px}#hBody{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;grid-auto-flow:dense}#hBody>:nth-child(-n+4){grid-column:1}#hBody>:nth-child(n+5){grid-column:2}#hCur{display:none}#hBreak{align-self:start}#hudB{right:20px;bottom:90px}#hud{right:14px;bottom:126px}#msg{top:14%}#tip.show{top:48px}}
+#joy{left:14px;bottom:14px;width:104px;height:104px}#bSprint{right:14px;bottom:14px;width:64px;height:64px}#throwbar{left:auto;right:88px;bottom:6px;transform:none;max-width:calc(100% - 220px);justify-content:flex-end}.tg{min-width:46px}#huddle{width:min(640px,calc(100% - 12px));max-height:calc(100% - 52px)}#huddle button{min-height:36px}#hBody{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;grid-auto-flow:dense}#hBody>:nth-child(-n+4){grid-column:1}#hBody>:nth-child(n+5){grid-column:2}#hCur{display:none}#hBreak{align-self:start}#hudB{right:20px;bottom:90px}#hud{right:14px;bottom:126px}#msg{top:14%}#tip.show{top:48px}#topbar{z-index:5;max-height:calc(100% - 8px);overflow:visible}#topbar:not(.mini){background:#0d1014f2}#topbar .grp{flex:0 1 auto}#tip{bottom:auto;top:50px}#huddle{left:4px;top:4px;width:calc(100% - 8px);max-height:calc(100% - 8px);overflow:hidden;padding:4px 8px}#huddle .hh{margin-left:236px;min-height:40px;font-size:12px;line-height:1.2}#hClk{font-size:24px;line-height:1}#huddle .row{margin:3px 0;gap:5px}#huddle .hl{margin:0;white-space:nowrap}#hBody{grid-template-columns:auto auto auto 1fr;gap:4px 8px;align-items:center}#hBody>:nth-child(n){grid-column:auto}#hBody>#hCall{grid-column:2/-1}#hBody>#hOpt{grid-column:1/4}#hBody>#hBreak{grid-column:4;margin-top:0!important;align-self:center}body.inHud #throwbar,body.inHud #hudB,body.inHud #hud{display:none!important}#throwbar{left:auto;right:84px;bottom:6px;width:min(420px,calc(100% - 216px));max-width:none;flex-wrap:wrap;align-items:flex-end;gap:4px;padding:5px;overflow:visible}#tgts{order:-1;flex:1 0 100%;flex-wrap:nowrap;align-items:stretch;gap:4px}.tg{flex:1 1 0;min-width:0;min-height:50px;padding:2px;overflow:hidden}.tg small{font-size:10px;line-height:1.1;max-width:100%;white-space:normal;overflow-wrap:anywhere;max-height:33px;overflow:hidden}#bStart2{display:inline-flex!important;align-items:center;min-height:40px;padding:0 10px;margin-right:8px}#bThrow,#bCatch{flex:1 1 0;min-height:46px;padding:0 8px}#bBlock{min-height:46px}}@media(orientation:portrait) and (max-width:900px){#throwbar{width:calc(100% - 12px);max-width:none}#tgts{order:-1;flex:1 0 100%;gap:4px}.tg{flex:1 1 0;min-width:0;padding:2px;overflow:hidden}.tg small{max-width:100%;overflow-wrap:anywhere}#bThrow,#bCatch{flex:1 1 0}#huddle{max-height:calc(100% - 66px)}body.inHud #throwbar,body.inHud #hudB{display:none!important}}
 </style></head><body>
 <div id="app">
 <div id="view"><canvas id="cv"></canvas><div id="load">載入 3D 引擎中…</div>
- <div class="bar" id="topbar"><button id="tBar" title="收起／打開工具列">▲</button><button id="tSide" title="收起／打開側欄">側欄 ▶</button><button id="tFull" title="全螢幕（手機可橫拿）">⛶ 全螢幕</button>
+ <div class="bar" id="topbar"><button id="tBar" title="收起／打開工具列">▲ 收起</button><button id="tSide" title="收起／打開側欄">側欄 ▶</button><button id="tFull" title="全螢幕（手機可橫拿）">⛶ 全螢幕</button>
   <div class="grp"><button class="go" id="bStart">▶ 開始</button><button id="bPause">暫停</button><button id="bAuto">自動 AI：關</button>
    <span class="lab">速度</span><span class="grp" id="speeds"><button data-s="0.25">0.25×</button><button data-s="0.5">0.5×</button><button data-s="1" class="on">1×</button></span></div>
   <div class="grp"><span class="lab">鏡頭</span><span class="grp" id="cams"><button data-c="orbit" class="on">全景</button><button data-c="top">俯視</button><button data-c="QB">QB</button><button data-c="X">X</button><button data-c="W">W</button><button data-c="Y">Y</button><button data-c="Z">Z</button><button data-c="RB">RB</button></span>
@@ -426,6 +427,7 @@ function snap(){if(state==='huddle'||state==='walk')return;if(state!=='pre'){if(
 const act=()=>['motion','live','air','run'].includes(state);
 let mT=0,deadT=0,wT=0,runT=0;const SIMB={v:2.5,a:3,p:1.1,rv:1.5,rp:1.15}; // 純模擬時防守加成：極速、加速度、推擠力（衝 QB 的人另算）。120 球模擬：首攻或達陣 27% → 16%
 function doSnap(){qbLA=0;qbDir=1;qbFocus=null;
+ for(const p of players){p.plays=(p.plays||0)+1;p.cap=Math.max(50,100-0.8*p.plays*(1.55-0.11*p.end));} // 打越多球，體力上限越低（耐力差的降得快，最低 50）
  if(!ctl)for(const p of players)if(p.team==='D'){const ru=SCHEMES[scheme].rush.includes(p.posName);p.maxV+=ru?SIMB.rv:SIMB.v;p.acc+=ru?0:SIMB.a;p.power*=ru?SIMB.rp:SIMB.p;} // 沒人操控（純模擬）：防守加強（守傳球的人更快，衝 QB 的不加）
 state='live';T=0;ball.st='snap';ball.snapT=0;ball.from=ball.pos.clone();}
 
@@ -502,10 +504,10 @@ function pickTarget(n){if(ball.st==='air'||!byName[n]||target===byName[n])return
 
 // ---------- AI ----------
 // 有效推擠力：體力越少越推不動（體力 0 時只剩 45%）
-const pw=p=>p.power*(0.45+0.55*p.sta/100);
+const pw=p=>p.power*(0.45+0.55*p.sta/100)*(p.sta<10?0.7:1); // 疲憊狀態推擠力再打七折
 function steer(p,tx,tz,frac,dt,run){
  const dx=tx-p.pos.x,dz=tz-p.pos.y,d=Math.hypot(dx,dz);let vx=0,vz=0;
- frac=Math.min(frac,0.6+0.4*p.sta/100); // 體力越少跑越慢，最低剩六成速
+ frac=Math.min(frac,p.sta<10?0.5:0.6+0.4*p.sta/100); // 體力越少跑越慢；低於 10 是疲憊狀態，只剩五成速
  if(d>0.05){const mv=p.maxV*(p.pur?1+0.012*p.rea:1),s=run?mv*frac:Math.min(mv*frac,d*3);vx=dx/d*s;vz=dz/d*s;}
  let ax=vx-p.vel.x,az=vz-p.vel.y;const al=Math.hypot(ax,az),m=p.acc*dt;if(al>m){ax*=m/al;az*=m/al;}
  p.vel.x+=ax;p.vel.y+=az;
@@ -637,9 +639,9 @@ function step(dt){
   // 自己按 Shift 衝刺 18、自己慢跑 5、電腦跑路線 7 × 速度比、擋人或被擋時再加 8；走路或站著每秒回 10
   {const r=p.vel.length()/p.maxV,k=1.55-0.11*p.end;let eng=false;
    if(act())for(const q of players)if(q.team!==p.team&&!q.down&&q.pos.distanceTo(p.pos)<p.rad+q.rad+0.15){eng=true;break;}
-   let dr=r>0.5?(p.spr||p.pur?18:p.manual?5:7*r):-10;if(eng)dr=Math.max(dr,0)+(p.posName==='QB'?38:8);
-   if(act()||dr<0)p.sta=clamp(p.sta-(dr>0?dr*k:dr)*dt,0,100);
-   if(p.sta<15&&!p.tired&&p===ctl)logEv(p.posName+' 體力快用光了');p.tired=p.sta<15;}
+   let dr=r>0.5?(p.spr||p.pur?18:p.manual?5:7*r):r>0.1?2:-10;if(eng)dr=Math.max(dr,0)+(p.posName==='QB'?38:8);
+   if(act()||dr<0)p.sta=clamp(p.sta-(dr>0?dr*k:dr)*dt,0,p.cap??100);
+   if(p.sta<10&&!p.tired&&p===ctl)logEv(p.posName+' 進入疲憊狀態（體力低於 10）');p.tired=p.sta<10;}
   if(p.trip>0)p.trip-=dt;if(p.missT>0)p.missT-=dt;if(p.catchT>0)p.catchT-=dt;if(p.down)p.fall=Math.min(1,p.fall+dt*2.5);}
  if(act())limbContacts();
  // 擒殺
@@ -738,7 +740,7 @@ function hud(){
  const h=$('hud');if(h.hidden){$('cross').style.display=camMode==='player'&&fMode==='fpv'?'block':'none';return;}h.textContent='';
  const lines=[['檔數',driveText()],['狀態',st],['時間',T.toFixed(1)+' 秒'],['你在操控',ctl?ctl.posName:'沒有']];
  for(const [k,v] of lines){const d=document.createElement('div');d.append(k+'：');const b=document.createElement('b');b.textContent=v;d.append(b);h.append(d);}
- if(ctl){const p=ctl,d=document.createElement('div');d.append('體力 '+Math.round(p.sta)+' / 100（耐力 '+p.end+'）'+(p.tired?'（快沒力了）':''));const bar=document.createElement('div');bar.className='sta'+(p.tired?' tired':'');const i=document.createElement('i');i.style.width=p.sta+'%';bar.append(i);d.append(bar);h.append(d);}
+ if(ctl){const p=ctl,d=document.createElement('div');d.append('體力 '+Math.round(p.sta)+' / '+Math.round(p.cap??100)+'（耐力 '+p.end+'）'+(p.tired?'（疲憊）':''));const bar=document.createElement('div');bar.className='sta'+(p.tired?' tired':'');const i=document.createElement('i');i.style.width=p.sta+'%';bar.append(i);d.append(bar);h.append(d);}
  $('cross').style.display=camMode==='player'&&fMode==='fpv'?'block':'none';
 }
 
@@ -800,17 +802,17 @@ $('cams').addEventListener('click',e=>{const c=e.target.closest('button')?.datas
 $('fmode').addEventListener('click',e=>{const f=e.target.closest('button')?.dataset.f;if(!f)return;fMode=f;setOn('#fmode','f',f);});
 $('speeds').addEventListener('click',e=>{const s=e.target.closest('button')?.dataset.s;if(!s)return;speed=+s;setOn('#speeds','s',s);});
 $('tgts').innerHTML=ELIG.map(n=>`<button class="tg" data-t="${n}">${n}<small></small></button>`).join('');
-$('tgts').addEventListener('click',e=>{const t=e.target.closest('button')?.dataset.t;if(t)pickTarget(t);});
+$('tgts').addEventListener('pointerdown',e=>{const t=e.target.closest('button')?.dataset.t;if(t){e.preventDefault();pickTarget(t);}});
 $('tabs').addEventListener('click',e=>{const p=e.target.closest('button')?.dataset.p;if(!p)return;setOn('#tabs','p',p);document.querySelectorAll('.pane').forEach(x=>x.classList.toggle('on',x.id===p));});
 $('tBar').onclick=()=>{const m=$('topbar').classList.toggle('mini');$('tBar').textContent=m?'☰ 選單':'▲ 收起';};
 $('tSide').onclick=()=>{const n=document.body.classList.toggle('noside');$('tSide').textContent=n?'◀ 側欄':'側欄 ▶';};
 // 手機橫拿時：自動收起側欄和工具列，讓球場佔滿；全螢幕鈕在瀏覽器允許時鎖定橫向
 const landQ=matchMedia('(orientation:landscape) and (max-height:520px)');
-function landFit(){if(landQ.matches){document.body.classList.add('noside');$('tSide').textContent='◀ 側欄';}if(landQ.matches||matchMedia('(pointer:coarse)').matches){$('topbar').classList.add('mini');$('tBar').textContent='☰ 選單';}}
+function landFit(){if(landQ.matches){document.body.classList.add('noside');$('tSide').textContent='◀ 側欄';}}
 landFit();landQ.addEventListener('change',landFit);
 $('tFull').onclick=()=>{const d=document.documentElement;if(document.fullscreenElement){document.exitFullscreen();return;}
  (d.requestFullscreen?d.requestFullscreen():Promise.reject()).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{$('msg').textContent='這個瀏覽器不讓網頁全螢幕，直接把手機轉橫就好';});};
-$('bStart').onclick=snap;$('bStart2').onclick=snap;$('bThrow').onclick=doThrow;
+$('bStart').onclick=snap;$('bStart2').onclick=snap;$('bThrow').addEventListener('pointerdown',e=>{e.preventDefault();doThrow(false);});
 $('bPause').onclick=()=>{paused=!paused;$('bPause').classList.toggle('on',paused);};
 $('bRoutes').onclick=()=>{showRoutes=!showRoutes;$('bRoutes').classList.toggle('on',showRoutes);if(routeGroup)routeGroup.visible=showRoutes;};
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -910,6 +912,8 @@ async function hashName(n){const b=await crypto.subtle.digest('SHA-256',new Text
   else if(!ALLOW.includes(await hashName(n))){$('lnote').textContent='這個名字不能進入，請確認名字有沒有打對';return;}
   pname=n.slice(0,20);try{localStorage.setItem(k,pname);}catch(e){}
   $('login').remove();newRun();logEv(pname+' 登錄');
+  if(document.body.classList.contains('touch')&&!document.fullscreenElement&&document.documentElement.requestFullscreen){const t=document.createElement('div');t.id='fsTip';t.innerHTML='<div class="card"><b>建議先開全螢幕</b><p class="note">手機橫拿時，不開全螢幕的話，下面的傳球、接球按鈕會被瀏覽器擋住。之後也可以按左上「⛶ 全螢幕」。</p><div class="row"><button class="go" id="fsGo">開全螢幕</button><button id="fsNo">先不要</button></div></div>';document.body.append(t);
+   $('fsGo').onclick=()=>{t.remove();$('tFull').click();};$('fsNo').onclick=()=>t.remove();}
   if(canSave){sid=String(Date.now());try{await DB.doc('logs/'+UID).set({name:pname,last:Date.now()});await DB.doc('logs/'+UID+'/sessions/'+sid).set({name:pname,start:Date.now()});}catch(e){canSave=false;saveNote('紀錄沒有存到：你沒有寫入權限（需要被邀請成「參與者」）');}}};
  $('lgo').onclick=go;for(const i of ['lname','lpw'])$(i).addEventListener('keydown',e=>{if(e.key==='Enter'){e.stopPropagation();go();}});}
 // 連上資料庫：沒登入或沒權限時照樣能玩，只是不存紀錄
