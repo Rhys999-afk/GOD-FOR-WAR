@@ -14,12 +14,13 @@ LAYOUT: 左大畫面＋右側分頁（防守／球員／戰術／說明）；窄
 :root{color-scheme:dark;--bg:#15181c;--panel:#1d2127;--line:#2c323a;--ink:#eef1f4;--mute:#9aa4af;--yel:#f2c40f;--red:#d2453a;--cy:#2fe0ff;--glass:#0d1014cc}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
+#throwbar,#bSprint,#joy{margin-bottom:env(safe-area-inset-bottom)}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans TC",system-ui,sans-serif;overflow:hidden}
-#app{display:grid;grid-template-columns:minmax(0,1fr) 330px;height:100vh}
+#app{display:grid;grid-template-columns:minmax(0,1fr) 330px;height:100vh;height:100dvh}
 #view{position:relative;overflow:hidden;background:#0d1a10}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
 .bar{position:absolute;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--glass);border:1px solid #ffffff1a;border-radius:10px;padding:8px;backdrop-filter:blur(6px)}
-#topbar{left:12px;right:12px;top:12px;justify-content:space-between}#topbar.mini{right:auto}#topbar.mini>*:not(#tBar):not(#tSide):not(#tFull){display:none}body.noside aside{display:none}body.noside #app{grid-template-columns:minmax(0,1fr);grid-template-rows:100vh}
+#topbar{left:12px;right:12px;top:12px;justify-content:space-between}#topbar.mini{right:auto}#topbar.mini>*:not(#tBar):not(#tSide):not(#tFull){display:none}body.noside aside{display:none}body.noside #app{grid-template-columns:minmax(0,1fr);grid-template-rows:100vh;grid-template-rows:100dvh}
 .grp{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
 .lab{font-size:12px;color:var(--mute);margin:0 2px 0 6px}
 #hud{position:absolute;left:12px;top:84px;font-size:13px;background:var(--glass);padding:8px 12px;border-radius:8px;pointer-events:none;line-height:1.7;min-width:190px}
@@ -89,7 +90,7 @@ textarea{width:100%;height:240px;font:12px/1.4 ui-monospace,Consolas,monospace;b
 #huddle{bottom:auto;top:60px}#tip.show{display:block;white-space:normal;text-align:center;width:90%;bottom:auto;top:58px}#bStart2{display:inline-flex!important;align-items:center;min-height:44px}#joy{bottom:130px;width:110px;height:110px}#bSprint{bottom:150px;width:68px;height:68px}}
 /* 手機橫拿：球場佔滿整個螢幕，側欄改成浮在右邊，搖桿在左下、衝刺在右下 */
 #tFull{display:none}body.touch #tFull{display:inline-block}#topbar.mini>#tFull{display:inline-block}
-@media(orientation:landscape) and (max-height:520px){body{overflow:hidden}#app{grid-template-columns:1fr;grid-template-rows:100vh;height:100vh}aside{position:fixed;right:0;top:0;bottom:0;width:min(320px,45vw);z-index:6;border-left:1px solid var(--line)}
+@media(orientation:landscape) and (max-height:520px){body{overflow:hidden}#app{grid-template-columns:1fr;grid-template-rows:100vh;grid-template-rows:100dvh;height:100vh;height:100dvh}aside{position:fixed;right:0;top:0;bottom:0;width:min(320px,45vw);z-index:6;border-left:1px solid var(--line)}
 #topbar{top:4px;left:4px;right:4px;padding:4px;gap:4px}#topbar button{min-height:34px}#huddle{top:48px;bottom:auto;left:6px}
 #joy{left:14px;bottom:14px;width:104px;height:104px}#bSprint{right:14px;bottom:14px;width:64px;height:64px}#throwbar{left:auto;right:88px;bottom:6px;transform:none;max-width:calc(100% - 220px);justify-content:flex-end}.tg{min-width:46px}#huddle{width:min(640px,calc(100% - 12px));max-height:calc(100% - 52px)}#huddle button{min-height:36px}#hBody{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;grid-auto-flow:dense}#hBody>:nth-child(-n+4){grid-column:1}#hBody>:nth-child(n+5){grid-column:2}#hCur{display:none}#hBreak{align-self:start}#hudB{right:20px;bottom:90px}#hud{right:14px;bottom:126px}#msg{top:14%}#tip.show{top:48px}}
 </style></head><body>
@@ -115,7 +116,7 @@ textarea{width:100%;height:240px;font:12px/1.4 ui-monospace,Consolas,monospace;b
 <div class="tabs" id="tabs"><button data-p="pH" class="on">操作</button><button data-p="pR">球員數據</button><button data-p="pP">戰術</button><button data-p="pA">管理 🔒</button></div>
 <div class="pane" id="pR">
 <p class="note">數值都是 1–10 分。<b>速度</b>：極速 = 5.8 + 0.45 × 速度（碼/秒）。<b>敏捷</b>：加速、變向 = 5 + 敏捷（碼/秒²），也比較不容易被絆倒。<b>力量</b>：推擠力 = 力量 ×（0.6 + 0.4 × 體重 ÷ 130）× 當天狀態（每球 0.85–1.15）× 體力係數（體力 100 → 1，體力 0 → 0.45）。擋人時雙方比推擠力，比較大的一方比較推得動、比較晚被甩開。<b>耐力</b>：體力 0–100，每秒消耗 × 耐力係數（1.55 − 0.11 × 耐力），自己按 Shift 衝刺扣 18、自己慢跑扣 5、電腦跑路線扣約 7、擋人或被擋再加 8；走路、站著每秒回 10。體力越少跑越慢（最低六成速）、也越推不動人。<b>接球</b>：沒人貼身時接住機率 = 62% + 3.5% × 接球；有人貼身 = 25% + 3.5% × 接球。改完下一球生效。</p>
-<div style="overflow-x:auto"><table><thead><tr><th>位置</th><th>號</th><th>身高cm</th><th>體重kg</th><th>速度</th><th>力量</th><th>耐力</th><th>敏捷</th><th>接球</th></tr></thead><tbody id="roster"></tbody></table></div>
+<div style="overflow-x:auto"><table><thead><tr><th>位置</th><th>號</th><th>身高cm</th><th>體重kg</th><th>速度</th><th>力量</th><th>耐力</th><th>敏捷</th><th>接球</th><th>反應</th></tr></thead><tbody id="roster"></tbody></table></div>
 </div>
 <div class="pane" id="pP">
 <p class="note">start：起始位置 [左右碼數（右為正）, 在爭球線後幾碼]。routes：每個點 [往右幾碼, 往前幾碼]，從起點算。throwTo／throwAt：電腦 QB 預設傳給誰、第幾秒傳。</p>
@@ -359,6 +360,7 @@ function buildModel(p){
 }
 
 // ---------- 球員物理狀態 ----------
+roster.forEach(r=>r.rea=r.team==='D'?10:5); // 反應：球變成有人持球跑時，防守多快回頭追（防守全部 10）
 const players=roster.map(r=>{const p={...r,posName:r.pos,pos:new V2(),vel:new V2(),prev:new V2(),hist:[],route:null,wp:0,lastDir:new V2(0,-1),yaw:0,phase:0,fall:0,down:false,manual:false,reach:0,catchT:0,trip:0};p.m=buildModel(p);return p;});
 const byName={};players.forEach(p=>byName[p.posName]=p);
 function applyStats(p){
@@ -422,7 +424,7 @@ function snap(){if(state==='huddle'||state==='walk')return;if(state!=='pre'){if(
  {if(!run)newRun();run.play=String(play.name||'');run.scheme=SCHEMES[scheme].name;logEv(`開球：${driveText()}，防守是「${SCHEMES[scheme].name}」`);
   const mv=players.filter(p=>p.mot);if(mv.length){state='motion';mT=0;for(const p of mv){p.motX=clamp(p.pos.x+p.mot,-SIDE+2,SIDE-2);logEv(p.posName+' 開球前 motion 橫移');}}else doSnap();}}
 const act=()=>['motion','live','air','run'].includes(state);
-let mT=0,deadT=0,wT=0;const SIMB={v:2.5,a:3,p:1.1,rv:1.5,rp:1.15}; // 純模擬時防守加成：極速、加速度、推擠力（衝 QB 的人另算）。120 球模擬：首攻或達陣 27% → 16%
+let mT=0,deadT=0,wT=0,runT=0;const SIMB={v:2.5,a:3,p:1.1,rv:1.5,rp:1.15}; // 純模擬時防守加成：極速、加速度、推擠力（衝 QB 的人另算）。120 球模擬：首攻或達陣 27% → 16%
 function doSnap(){qbLA=0;qbDir=1;qbFocus=null;
  if(!ctl)for(const p of players)if(p.team==='D'){const ru=SCHEMES[scheme].rush.includes(p.posName);p.maxV+=ru?SIMB.rv:SIMB.v;p.acc+=ru?0:SIMB.a;p.power*=ru?SIMB.rp:SIMB.p;} // 沒人操控（純模擬）：防守加強（守傳球的人更快，衝 QB 的不加）
 state='live';T=0;ball.st='snap';ball.snapT=0;ball.from=ball.pos.clone();}
@@ -504,7 +506,7 @@ const pw=p=>p.power*(0.45+0.55*p.sta/100);
 function steer(p,tx,tz,frac,dt,run){
  const dx=tx-p.pos.x,dz=tz-p.pos.y,d=Math.hypot(dx,dz);let vx=0,vz=0;
  frac=Math.min(frac,0.6+0.4*p.sta/100); // 體力越少跑越慢，最低剩六成速
- if(d>0.05){const s=run?p.maxV*frac:Math.min(p.maxV*frac,d*3);vx=dx/d*s;vz=dz/d*s;}
+ if(d>0.05){const mv=p.maxV*(p.pur?1+0.012*p.rea:1),s=run?mv*frac:Math.min(mv*frac,d*3);vx=dx/d*s;vz=dz/d*s;}
  let ax=vx-p.vel.x,az=vz-p.vel.y;const al=Math.hypot(ax,az),m=p.acc*dt;if(al>m){ax*=m/al;az*=m/al;}
  p.vel.x+=ax;p.vel.y+=az;
 }
@@ -540,7 +542,7 @@ function think(p){
  if(state==='run'){
   if(p===carrier){let side=0,nd=7;for(const d of players){if(d.team===p.team||d.down)continue;const dz=p.pos.y-d.pos.y,dd=p.pos.distanceTo(d.pos);if(dz>-1&&dd<nd){nd=dd;side=p.pos.x>=d.pos.x?3:-3;}}
    const dir=p.team==='O'?-1:1;return [clamp(p.pos.x+side,-SIDE+1,SIDE-1),p.pos.y+dir*6,1];}
-  if(p.team!==carrier.team){const c=carrier;return [c.pos.x+c.vel.x*0.35,c.pos.y+c.vel.y*0.35,1];}
+  if(p.team!==carrier.team){if(!p.pur)return [p.pos.x,p.pos.y,0];const c=carrier;return [c.pos.x+c.vel.x*0.35,c.pos.y+c.vel.y*0.35,1];}
   return [p.pos.x,p.pos.y,0];
  }
  if(p.team==='O'){
@@ -621,6 +623,7 @@ function step(dt){
   ball.pos.lerpVectors(ball.from,to,u);ball.pos.y+=Math.sin(Math.PI*u)*0.35;ball.vel.copy(to).sub(ball.from);
   if(u>=1){ball.st='held';ball.holder=qb;}}
  if(state==='live'&&ctl!==qb&&ball.holder===qb&&ball.st==='held'&&!qb.down){qbHead(dt,qb);qbAI(qb);}
+ runT=state==='run'?runT+dt:0;for(const p of players)p.pur=state==='run'&&!!carrier&&p.team!==carrier.team&&runT>(11-p.rea)*0.08; // 有人持球跑：防守反應過來就全部回頭追
  for(const p of players){p.prev.copy(p.pos);const [tx,tz,f,run]=think(p);p.spr=p.manual&&f>=1;if(p.down)p.vel.multiplyScalar(0.9);else steer(p,tx,tz,f,dt,run);}
  for(const p of players)p.pos.addScaledVector(p.vel,dt);
  // 身體碰撞：圓柱對圓柱，重疊時依推擠力分配誰被推開
@@ -634,7 +637,7 @@ function step(dt){
   // 自己按 Shift 衝刺 18、自己慢跑 5、電腦跑路線 7 × 速度比、擋人或被擋時再加 8；走路或站著每秒回 10
   {const r=p.vel.length()/p.maxV,k=1.55-0.11*p.end;let eng=false;
    if(act())for(const q of players)if(q.team!==p.team&&!q.down&&q.pos.distanceTo(p.pos)<p.rad+q.rad+0.15){eng=true;break;}
-   let dr=r>0.5?(p.spr?18:p.manual?5:7*r):-10;if(eng)dr=Math.max(dr,0)+(p.posName==='QB'?38:8);
+   let dr=r>0.5?(p.spr||p.pur?18:p.manual?5:7*r):-10;if(eng)dr=Math.max(dr,0)+(p.posName==='QB'?38:8);
    if(act()||dr<0)p.sta=clamp(p.sta-(dr>0?dr*k:dr)*dt,0,100);
    if(p.sta<15&&!p.tired&&p===ctl)logEv(p.posName+' 體力快用光了');p.tired=p.sta<15;}
   if(p.trip>0)p.trip-=dt;if(p.missT>0)p.missT-=dt;if(p.catchT>0)p.catchT-=dt;if(p.down)p.fall=Math.min(1,p.fall+dt*2.5);}
@@ -659,6 +662,7 @@ function step(dt){
    {const vy=ball.vel.y,tl=(vy+Math.sqrt(vy*vy+2*G*ball.pos.y))/G;ball.land.set(ball.pos.x+ball.vel.x*tl,ball.pos.z+ball.vel.z*tl);ball.target=null;}break;}
   if(ball.st==='air'&&ball.pos.y<=0.1){ball.pos.y=0.1;ball.st='ground';endPlay(Math.abs(ball.pos.x)>SIDE||ball.pos.z<-10?'oob':'inc');}
  }
+ if(state==='live'&&ball.st==='held'&&ball.holder===byName.QB&&byName.QB.pos.y<LOS-0.5){state='run';carrier=byName.QB;logEv('QB 自己帶球衝過爭球線');}
  // 抱摔、出界、達陣
  if(state==='run'&&carrier){const c=carrier;
   if(Math.abs(c.pos.x)>SIDE){endPlay('出界');}
@@ -814,9 +818,9 @@ function renderSchemes(){$('schemes').innerHTML=`<button class="sch${defMode==='
 renderSchemes();
 $('schemes').addEventListener('click',async e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;defMode=k;renderSchemes();reset();
  if(DB)try{await DB.doc('pub/settings').set({def:k});}catch(err){}});
-$('roster').innerHTML=roster.map((r,i)=>`<tr class="${r.team==='O'?'o':'d'}"><td>${r.pos}</td><td>${r.num}</td>${['h','w','spd','str','end','agi','hnd'].map(f=>`<td><input type="number" data-i="${i}" data-f="${f}" value="${r[f]}"></td>`).join('')}</tr>`).join('');
+$('roster').innerHTML=roster.map((r,i)=>`<tr class="${r.team==='O'?'o':'d'}"><td>${r.pos}</td><td>${r.num}</td>${['h','w','spd','str','end','agi','hnd','rea'].map(f=>`<td><input type="number" data-i="${i}" data-f="${f}" value="${r[f]}"></td>`).join('')}</tr>`).join('');
 $('roster').addEventListener('change',e=>{const i=+e.target.dataset.i,f=e.target.dataset.f,v=+e.target.value;if(!Number.isFinite(v))return;
- const lim={h:[150,230],w:[60,200]}[f]||[1,10];const c=clamp(v,lim[0],lim[1]);e.target.value=c;players[i][f]=c;logEv(`修改 ${players[i].posName} 的${{h:'身高',w:'體重',spd:'速度',str:'力量',end:'耐力',agi:'敏捷',hnd:'接球'}[f]}為 ${c}`);});
+ const lim={h:[150,230],w:[60,200]}[f]||[1,10];const c=clamp(v,lim[0],lim[1]);e.target.value=c;players[i][f]=c;logEv(`修改 ${players[i].posName} 的${{h:'身高',w:'體重',spd:'速度',str:'力量',end:'耐力',agi:'敏捷',hnd:'接球',rea:'反應'}[f]}為 ${c}`);});
 $('playjson').value=JSON.stringify(DEFAULT_PLAY,null,1);
 $('playname').textContent=play.name;
 $('bApply').onclick=()=>{try{const j=JSON.parse($('playjson').value);if(!j.start||!j.routes)throw new Error('缺少 start 或 routes');
